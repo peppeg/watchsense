@@ -9,7 +9,8 @@
  * - sync via cookie e bookmarklet: title = serie (seriesTitle) ed episode_title = solo il nome
  *   dell'episodio, oppure '(film)' / 'Episodio' / 'Episodio guardato' come segnaposto;
  *   un episodio senza nome ha "Stagione 1: Episodio" (dal titolo completo) oppure
- *   "<Stagione 1 | Episodio guardato> (#movieID)" (vedi unnamedEpisodeTitle).
+ *   "<Stagione 1 | Episodio guardato> (#movieID)" (vedi unnamedEpisodeTitle). La vecchia pagina
+ *   /viewingactivity (fino a novembre 2026) troncava i titoli lunghi con "...", la nuova no.
  * Il vincolo UNIQUE(title, platform, watched_at, episode_title) non le riconosce come uguali:
  * questo modulo confronta le righe Netflix dello stesso giorno.
  *
@@ -39,9 +40,26 @@ export type NetflixShape =
   | { kind: 'partial'; title: string; episode: string }
   | { kind: 'unknown' }
 
-/** Minuscolo, spazi compressi, spazi attorno ai ':' uniformati a ": ". */
+/**
+ * Minuscolo, spazi compressi, spazi attorno ai ':' uniformati a ": ", senza virgolette
+ * (il CSV le perde: 'Che ne dici di un Grazie?' e 'Che ne dici di un "Grazie"?').
+ */
 function norm(s: string | null | undefined): string {
-  return (s || '').trim().replace(/\s+/g, ' ').replace(/\s*:\s*/g, ': ').toLowerCase()
+  return (s || '').trim().replace(/["“”«»]/g, '').replace(/\s+/g, ' ').replace(/\s*:\s*/g, ': ').toLowerCase()
+}
+
+// La vecchia pagina /viewingactivity troncava i titoli lunghi a ~40 caratteri con "...":
+// "STEEL BALL RUN - Le bizzarre avventure..." è "STEEL BALL RUN - Le bizzarre avventure di JoJo".
+const TRUNCATED = /^(.{20,}?)\s*(?:\.\.\.|…)$/u
+
+/** Stesso testo, oppure uno dei due è il troncamento dell'altro (prefisso di almeno 20 caratteri). */
+function sameText(a: string, b: string): boolean {
+  if (a === b) return true
+  const prefixOf = (cut: string, whole: string) => {
+    const prefix = TRUNCATED.exec(cut)?.[1]
+    return !!prefix && whole.length > prefix.length && whole.startsWith(prefix)
+  }
+  return prefixOf(a, b) || prefixOf(b, a)
 }
 
 /** Segnaposto "nessun nome di episodio" in cui il titolo è l'intero titolo grezzo. */
@@ -80,7 +98,7 @@ function fullMatchesPartial(full: string, title: string, episode: string): boole
 export function netflixShapesMatch(a: NetflixShape, b: NetflixShape): boolean {
   if (a.kind === 'unknown' || b.kind === 'unknown') return false
   if (a.kind === 'full' && b.kind === 'full') return a.full === b.full
-  if (a.kind === 'partial' && b.kind === 'partial') return a.title === b.title && a.episode === b.episode
+  if (a.kind === 'partial' && b.kind === 'partial') return sameText(a.title, b.title) && sameText(a.episode, b.episode)
   const full = a.kind === 'full' ? a : b as Extract<NetflixShape, { kind: 'full' }>
   const partial = a.kind === 'partial' ? a : b as Extract<NetflixShape, { kind: 'partial' }>
   return fullMatchesPartial(full.full, partial.title, partial.episode)

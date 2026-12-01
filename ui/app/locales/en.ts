@@ -483,7 +483,7 @@ export const en = {
         other: '{count} hours',
       },
       intervalEnv: 'from .env',
-      intervalNote: 'Netflix only shows the latest 20 views: for the full history, use the CSV once.',
+      intervalNote: 'Each sync reads the views since the last sync (up to about 500): for the full history, use the CSV once.',
       intervalSaved: {
         one: 'Netflix will be checked every hour.',
         other: 'Netflix will be checked every {count} hours.',
@@ -533,7 +533,7 @@ export const en = {
       step2Now: 'right away, without scrolling the page',
       step3: 'The bookmarklet scrolls through the whole history by itself (notice "{notice}"): wait without closing the tab, it can take a few minutes.',
       step4: 'When loading finishes the titles are sent to WatchSense. With the instance on HTTP the notice shows the {send} button (or "{sendPart}" for very long histories): click it and the import opens in a new tab. Views already present are skipped.',
-      netflixNote: 'On Netflix use the {link} page: only the views shown on the page are read. Create the bookmark from the same address your browser uses to reach WatchSense.',
+      netflixNote: 'On Netflix use the {link} page: the bookmarklet reads the whole history of the profile, not just the views shown. Create the bookmark from the same address your browser uses to reach WatchSense.',
       tokenNote: 'The bookmarklet contains a {secret} for this instance, which authorizes sending the history. If you think the code was shared, regenerate the token: {reinstall}, the old one stops working.',
       tokenSecret: 'secret token',
       tokenReinstall: 'reinstall the bookmarklet after regenerating it',
@@ -548,7 +548,8 @@ export const en = {
         loadingHistory: 'Loading history… {count} views',
         keepOpen: 'Do not close the tab',
         timedOut: 'WatchSense: timed out before reaching the end of the history. Send the {count} views found anyway?',
-        nothingFound: 'WatchSense: no items found. Make sure you are on primevideo.com/settings/watch-history or netflix.com/viewingactivity.',
+        partialHistory: 'WatchSense: Netflix did not return the whole history. Send the {count} views found anyway?',
+        nothingFound: 'WatchSense: no items found. Make sure you are on primevideo.com/settings/watch-history or netflix.com/settings/viewed.',
         sending: 'Found {count} titles. Sending{part}...',
         sendingPart: ' (part {part}/{total})',
         ready: '{count} titles ready: click to send them to WatchSense in a new tab.',
@@ -901,6 +902,10 @@ export const en = {
       emptyTitle: {
         one: '{count} view without a series title ignored.',
         other: '{count} views without a series title ignored.',
+      },
+      netflixPartial: {
+        one: 'Netflix did not return the rest of the history: only the latest view was read, the others will follow at the next sync.',
+        other: 'Netflix did not return the rest of the history: only the latest {count} views were read, the others will follow at the next sync.',
       },
     },
   },

@@ -460,7 +460,7 @@ export const it: Messages = {
         other: '{count} ore',
       },
       intervalEnv: 'da .env',
-      intervalNote: 'Netflix mostra le ultime 20 visioni: per lo storico completo usa una volta il CSV.',
+      intervalNote: 'Ogni sync legge le visioni dall\'ultima sync (fino a circa 500): per lo storico completo usa una volta il CSV.',
       intervalSaved: {
         one: 'Netflix verrà controllato ogni ora.',
         other: 'Netflix verrà controllato ogni {count} ore.',
@@ -509,7 +509,7 @@ export const it: Messages = {
       step2Now: 'subito, senza scorrere la pagina',
       step3: 'Il bookmarklet scorre da solo tutta la cronologia (avviso "{notice}"): attendi senza chiudere la scheda, può richiedere qualche minuto.',
       step4: 'A fine caricamento i titoli vengono inviati a WatchSense. Con l\'istanza in HTTP nell\'avviso compare il pulsante {send} (o "{sendPart}" per cronologie molto lunghe): cliccalo e l\'import si apre in una nuova scheda. Le visioni già presenti vengono saltate.',
-      netflixNote: 'Su Netflix usa la pagina {link}: vengono lette solo le visioni presenti nella pagina. Crea il segnalibro dallo stesso indirizzo con cui il browser raggiunge WatchSense.',
+      netflixNote: 'Su Netflix usa la pagina {link}: il bookmarklet legge tutta la cronologia del profilo, non solo le visioni mostrate. Crea il segnalibro dallo stesso indirizzo con cui il browser raggiunge WatchSense.',
       tokenNote: 'Il bookmarklet contiene un {secret} di questa istanza, che autorizza l\'invio della cronologia. Se pensi che il codice sia stato condiviso, rigenera il token: {reinstall}, quello vecchio smette di funzionare.',
       tokenSecret: 'token segreto',
       tokenReinstall: 'dopo la rigenerazione reinstalla il bookmarklet',
@@ -524,7 +524,8 @@ export const it: Messages = {
         loadingHistory: 'Caricamento cronologia… {count} visioni',
         keepOpen: 'Non chiudere la scheda',
         timedOut: 'WatchSense: tempo scaduto prima della fine della cronologia. Inviare comunque le {count} visioni trovate?',
-        nothingFound: 'WatchSense: Nessun elemento trovato. Assicurati di trovarti su primevideo.com/settings/watch-history o netflix.com/viewingactivity.',
+        partialHistory: 'WatchSense: Netflix non ha restituito tutta la cronologia. Inviare comunque le {count} visioni trovate?',
+        nothingFound: 'WatchSense: Nessun elemento trovato. Assicurati di trovarti su primevideo.com/settings/watch-history o netflix.com/settings/viewed.',
         sending: 'Trovati {count} titoli. Invio in corso{part}...',
         sendingPart: ' (parte {part}/{total})',
         ready: '{count} titoli pronti: clicca per inviarli a WatchSense in una nuova scheda.',
@@ -867,6 +868,10 @@ export const it: Messages = {
       emptyTitle: {
         one: '{count} visione senza titolo della serie ignorata.',
         other: '{count} visioni senza titolo della serie ignorate.',
+      },
+      netflixPartial: {
+        one: 'Netflix non ha restituito il resto della cronologia: letta solo la visione più recente, le altre alla prossima sincronizzazione.',
+        other: 'Netflix non ha restituito il resto della cronologia: lette solo le {count} visioni più recenti, le altre alla prossima sincronizzazione.',
       },
     },
   },

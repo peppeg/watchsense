@@ -7,7 +7,7 @@ export default defineNitroPlugin(() => {
   // Background sync worker (runs inside the Nitro server).
   // Netflix: ogni N ore (Impostazioni → env SYNC_INTERVAL_HOURS → 12; riletto a ogni controllo,
   // quindi un cambio dalle Impostazioni vale dal controllo successivo, senza riavvio).
-  // La pagina restituisce solo le ultime 20 visioni.
+  // Ogni sync legge la cronologia fino alle visioni dell'ultima sync completa (max ~500).
   // Stremio: giornaliera (la libreria è letta per intero, una sync in più non duplica nulla).
   const ONE_HOUR = 60 * 60 * 1000
   let running = false

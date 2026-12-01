@@ -124,7 +124,7 @@ WatchSense è pensato per le serie TV: i film presenti nelle cronologie vengono 
 
 **Intervallo della sync.** *Controlla ogni* nel pannello Netflix imposta l'intervallo: 6, 12 o 24 ore (se `SYNC_INTERVAL_HOURS` ha un altro valore, compare anche quello). Precedenza: valore scelto nelle Impostazioni (`config.netflix_sync_interval_hours`) → `SYNC_INTERVAL_HOURS` → 12. Lo scheduler in background controlla ogni ora (primo controllo 30 secondi dopo l'avvio) e sincronizza Netflix quando è passato l'intervallo dall'ultima esecuzione; rilegge l'intervallo a ogni controllo, quindi un cambio vale senza riavvio. Il pannello mostra l'ultima sync, il suo esito e la prossima esecuzione prevista. Dall'API: `POST /api/config` con `{"netflix": {"sync_interval_hours": 6}}` (gli altri valori sono rifiutati con `400`; `null` torna all'ambiente/default).
 
-**Il limite delle 20 visioni.** Ogni sync legge la pagina "Attività di visione" di Netflix, che restituisce solo le **ultime 20 voci**. Se tra due sync guardi più di 20 episodi, i più vecchi vengono persi. Scegli un intervallo più breve se fai binge-watching e usa l'upload CSV per importare una volta la cronologia completa.
+**Fin dove legge una sync.** Ogni sync apre la pagina della cronologia di visione di Netflix (`/settings/viewed`) e poi carica le pagine successive della cronologia, come *Mostra altri*, finché arriva alle visioni già importate dalla sync precedente (al massimo circa 500 visioni per sync, ad esempio la prima volta). Se Netflix non restituisce le pagine successive si importano solo le visioni mostrate nella pagina (le più recenti), l'esito lo segnala e la sync seguente riparte da dove si era fermata l'ultima completa. Usa l'upload CSV per importare una volta la cronologia completa.
 
 **Cookie scaduti.** Quando Netflix rifiuta i cookie (401, 403 o redirect alla pagina di login), l'ultima sync viene segnata come fallita e il pannello Netflix mostra l'avviso rosso *"Cookie Netflix scaduti: aggiornali"*. Rifai il login e incolla i cookie nuovi. Gli altri errori (rete, timeout, altri codici HTTP, pagina non interpretabile) mostrano un avviso generico *"Ultima sincronizzazione Netflix non riuscita"* con il dettaglio, e i cookie restano invariati.
 
@@ -133,7 +133,7 @@ WatchSense è pensato per le serie TV: i film presenti nelle cronologie vengono 
 1. In *Fonti di visione → Prime Video*, trascina il pulsante **Sync WatchSense** nella barra dei preferiti, oppure usa **Copia il codice** e incolla il codice come URL di un nuovo preferito.
 2. Apri la pagina della cronologia da loggato:
    - Prime Video: `https://www.primevideo.com/settings/watch-history`
-   - Netflix: `https://www.netflix.com/viewingactivity`
+   - Netflix: `https://www.netflix.com/settings/viewed`
 3. Clicca il preferito. I titoli trovati nella pagina vengono inviati a `/api/sync/ingest`.
 
 **Prime Video: cronologia completa.** Su Prime Video il bookmarklet carica **tutta** la cronologia, non solo le voci incluse nella pagina: scorre la pagina da solo, legge i dati che Prime Video carica durante lo scroll e mostra un avviso di avanzamento (*Caricamento cronologia… N visioni*). Poi rimuove i duplicati e invia tutto.
@@ -144,7 +144,7 @@ WatchSense è pensato per le serie TV: i film presenti nelle cronologie vengono 
 
 Note:
 - Il bookmarklet contiene l'indirizzo di WatchSense con cui hai aperto la pagina impostazioni: crealo dallo stesso URL che il browser userà per raggiungere l'istanza.
-- Su Netflix legge solo ciò che è presente nei dati della pagina, in genere le voci più recenti.
+- Su Netflix legge tutta la cronologia del profilo, caricata una pagina alla volta (*Caricamento cronologia… N visioni*), non solo le voci mostrate nella pagina.
 - **HTTP o HTTPS.** Se raggiungi WatchSense in HTTP (es. `http://host:3333`), il browser blocca l'invio in background dalla pagina `https://` della cronologia (mixed content), quindi il bookmarklet invia un form in una **nuova scheda**: mostra l'import e poi torna a WatchSense. È il comportamento previsto. Su Prime Video la nuova scheda si può aprire solo dopo un clic (finito lo scroll il browser blocca i pop-up), quindi l'avviso mostra il pulsante **Invia a WatchSense**; con più di 5000 voci mostra **Invia parte 1/N**, un clic (e una scheda) per blocco. Con l'istanza in HTTPS (es. dietro `tailscale serve`) i dati vengono inviati in background e compare un avviso sulla pagina.
 
 **Token di ingest.** Ogni istanza ha un token casuale (`config.ingest_token`, 32 byte hex, creato al primo uso) che il bookmarklet invia a ogni richiesta; `/api/sync/ingest` rifiuta le richieste senza token valido con *"Token bookmarklet non valido: reinstalla il bookmarklet dalle Impostazioni"*. Questo messaggio, gli altri errori mostrati nell'avviso sulla pagina della cronologia e la pagina d'errore del form seguono la lingua dell'app scelta nelle Impostazioni. È il token ad autorizzare la richiesta, perché il form inviato da una pagina HTTPS a un'istanza HTTP arriva con `Origin: null`. Gli header CORS restano limitati alle origini Netflix, Prime Video e Amazon.

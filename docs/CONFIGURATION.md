@@ -124,7 +124,7 @@ WatchSense is built for TV series: films found in the histories are stored but n
 
 **Sync interval.** *Check every* in the Netflix panel sets the interval: 6, 12 or 24 hours (if `SYNC_INTERVAL_HOURS` is set to another value, that value is offered too). Precedence: the value chosen in Settings (`config.netflix_sync_interval_hours`) → `SYNC_INTERVAL_HOURS` → 12. The background scheduler checks every hour (first check 30 seconds after startup) and syncs Netflix when the interval has passed since the last run; it reads the interval at every check, so a change applies without a restart. The panel shows the last sync, its result and the next expected run. Via the API: `POST /api/config` with `{"netflix": {"sync_interval_hours": 6}}` (other values are rejected with `400`; `null` goes back to the environment/default).
 
-**The 20-item limit.** Each sync reads the Netflix viewing-activity page, which returns only the **latest 20 entries**. If you watch more than 20 episodes between two syncs, the older ones are missed. Choose a shorter interval if you binge-watch, and use the CSV upload to import the full history once.
+**How far back a sync reads.** Each sync opens the Netflix viewing history page (`/settings/viewed`) and then loads the following pages of the history, like *Show more*, until it reaches the views already imported by the previous sync (at most about 500 views in one sync, e.g. the first time). If Netflix does not return the following pages, only the views shown on the page (the latest few) are imported, the result says so, and the next sync starts again from where the last complete one stopped. Use the CSV upload to import the full history once.
 
 **Expired cookies.** When Netflix rejects the cookies (401, 403 or a redirect to the login page), the last sync is marked as failed and the Netflix panel shows a red notice *"Netflix cookies expired: update them"*. Log in again and paste fresh cookies. Other failures (network errors, timeouts, other HTTP errors, a page that cannot be parsed) show a generic notice *"Last Netflix sync failed"* with the error, and the cookies are kept as they are.
 
@@ -133,7 +133,7 @@ WatchSense is built for TV series: films found in the histories are stored but n
 1. In *Viewing sources → Prime Video*, drag the **Sync WatchSense** button to the bookmarks bar, or use **Copy the code** and paste the code as the URL of a new bookmark.
 2. Open the history page while logged in:
    - Prime Video: `https://www.primevideo.com/settings/watch-history`
-   - Netflix: `https://www.netflix.com/viewingactivity`
+   - Netflix: `https://www.netflix.com/settings/viewed`
 3. Click the bookmark. The titles found in the page are sent to `/api/sync/ingest`.
 
 **Prime Video: full history.** On Prime Video the bookmarklet loads the **whole** watch history, not only the entries inlined in the page: it scrolls the page automatically, reads the history data Prime Video loads while scrolling, and shows a progress notice (*Loading history… N views*). Then it removes duplicates and sends everything.
@@ -144,7 +144,7 @@ WatchSense is built for TV series: films found in the histories are stored but n
 
 Notes:
 - The bookmarklet contains the WatchSense address you opened the settings page with: create it from the same URL your browser will use to reach the instance.
-- On Netflix it reads only what is in the page data, typically the most recent entries.
+- On Netflix it reads the whole history of the profile, loaded page by page (*Loading history… N views*), not only the entries shown on the page.
 - **HTTP vs HTTPS.** If you reach WatchSense over plain HTTP (e.g. `http://host:3333`), the browser blocks the background request from the `https://` history page (mixed content), so the bookmarklet submits a form in a **new tab**: it shows the import and then redirects to WatchSense. This is expected. On Prime Video the new tab can only be opened after a click (the browser blocks pop-ups once the scrolling is over), so the notice shows a **Send to WatchSense** button; with more than 5000 entries it shows **Send part 1/N**, one click (and one tab) per block. If the instance is served over HTTPS (e.g. behind `tailscale serve`), the data is sent in the background and a notice appears on the page.
 
 **Ingest token.** Each instance has a random token (`config.ingest_token`, 32 bytes hex, created on first use) that the bookmarklet sends with every request; `/api/sync/ingest` rejects requests without a valid token with an error asking to reinstall the bookmarklet from Settings (*"Invalid bookmarklet token: reinstall the bookmarklet from Settings."*). This message, the other errors shown in the notice on the history page and the error page of the form fallback follow the app language set in Settings. The token is what authorizes the request, because the form fallback from an HTTPS page to an HTTP instance arrives with `Origin: null`. CORS headers are still sent only to Netflix, Prime Video and Amazon origins.
