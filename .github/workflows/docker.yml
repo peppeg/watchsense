@@ -43,6 +43,8 @@ jobs:
   image:
     needs: test
     runs-on: ubuntu-latest
+    # A normal build takes 9-18 min; the v1.1.2 arm64 build once hung under QEMU until the 6h limit
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
